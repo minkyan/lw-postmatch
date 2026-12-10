@@ -5,6 +5,10 @@
 - [Lambda Wars post-game report](https://github.com/minkyan/lw-postmatch)
 - [Lambda Wars replay system](https://github.com/minkyan/lambdawars-replay)
 
+![Post-game report tab](docs/report.png)
+
+![Post-game graphs tab](docs/graphs.png)
+
 An in-game post-game report for **Lambda Wars**.
 
 The mod replaces the stock winners/losers panel with a full-screen match report
