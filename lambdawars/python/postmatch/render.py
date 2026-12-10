@@ -283,7 +283,7 @@ def _team_panel(r, t, label, cls):
     kd = '%d / %d' % (_i(t.get('kills')), _i(t.get('deaths')))
     foot = ('<div class="pm-team-foot">'
             '<span><b>%s</b> team K/D</span>'
-            '<span><b>%s</b> units built / lost</span>'
+            '<span><b>%s</b> units made / lost</span>'
             '<span><b>%s</b> resources earned</span>'
             '</div>' % (kd, '%d / %d' % (_i(t.get('made')), _i(t.get('lost'))),
                         model.fmt_num(_sum_earned(t))))
