@@ -227,6 +227,16 @@ def _stat(v, label, cls=''):
     return '<div class="pm-stat %s"><b>%s</b><small>%s</small></div>' % (cls, v, esc(label))
 
 
+def _kd_ratio(kills, deaths):
+    k = _i(kills)
+    d = _i(deaths)
+    if d > 0:
+        return '%.2f' % (float(k) / d)
+    if k > 0:
+        return '&infin;'
+    return '0.00'
+
+
 def _player_color(p):
     c = p.get('color')
     if not c:
@@ -253,7 +263,9 @@ def _player_row(r, p):
     name = p.get('name') or 'Player'
     fac = model.faction_name(p.get('faction'))
     cpu = '<em class="pm-cpu">CPU</em>' if p.get('cpu') else ''
-    kd = '%d / %d' % (_i(p.get('kills')), _i(p.get('deaths')))
+    kills = _i(p.get('kills'))
+    deaths = _i(p.get('deaths'))
+    kd = _kd_ratio(kills, deaths)
     pc = _player_color(p)
     if p.get('apm') is None:
         apm_txt = '&mdash;'
@@ -270,7 +282,7 @@ def _player_row(r, p):
         '</div></article>'
         % (pc, _crest(p, pc),
            esc(name), cpu, esc(fac),
-           _stat(kd, 'kills / deaths'),
+           _stat(kd, 'K/D (%d / %d)' % (kills, deaths)),
            _stat(model.fmt_num(p.get('armyValue')), 'army value'),
            _stat(apm_txt, 'apm / eapm'),
            _stat('%d' % _i(p.get('pop')), 'population'),
@@ -280,12 +292,15 @@ def _player_row(r, p):
 def _team_panel(r, t, label, cls):
     players = _team_players(r, t)
     rows = ''.join(_player_row(r, p) for p in players) or '<div class="pm-none">No players</div>'
-    kd = '%d / %d' % (_i(t.get('kills')), _i(t.get('deaths')))
+    kills = _i(t.get('kills'))
+    deaths = _i(t.get('deaths'))
+    kd = _kd_ratio(kills, deaths)
     foot = ('<div class="pm-team-foot">'
-            '<span><b>%s</b> team K/D</span>'
+            '<span><b>%s</b> team K/D (%d / %d)</span>'
             '<span><b>%s</b> units made / lost</span>'
             '<span><b>%s</b> resources earned</span>'
-            '</div>' % (kd, '%d / %d' % (_i(t.get('made')), _i(t.get('lost'))),
+            '</div>' % (kd, kills, deaths,
+                        '%d / %d' % (_i(t.get('made')), _i(t.get('lost'))),
                         model.fmt_num(_sum_earned(t))))
     return ('<section class="pm-side %s"><div class="pm-slbl">%s</div>%s%s</section>'
             % (cls, esc(label), rows, foot))
@@ -334,7 +349,7 @@ def report_html(r, st):
         else:
             body = _ffa_view(r, st)
     return _head(r, st, 'report') + '<div class="pm-view">%s%s</div>' % (
-        _role_legend(), body) + _foot()
+        body, _role_legend()) + _foot()
 
 
 # ------------------------------------------------------------------ charts
@@ -1211,20 +1226,24 @@ def _scoreboard(r):
         col = _player_color(p)
         s = _score_of(p)
         cpu = '<em class="pm-cpu">CPU</em>' if p.get('cpu') else ''
+        kills = _i(p.get('kills'))
+        deaths = _i(p.get('deaths'))
+        kd = _kd_ratio(kills, deaths)
         rows.append('<div class="pm-scrow">'
                     '<span class="pm-scname" style="--c:%s"><i></i>%s%s</span>'
                     '<span class="pm-scv">%s</span>'
                     '<span class="pm-cold">%s</span><span class="pm-cold">%s</span>'
                     '<span class="pm-cold">%s</span>'
-                    '<span>%d / %d</span><span>%d / %d</span></div>'
+                    '<span>%d / %d</span>'
+                    '<span title="%d kills / %d deaths">%s</span></div>'
                     % (col, esc(p.get('name') or '?'), cpu,
                        model.fmt_num(s['total']), model.fmt_num(s['military']),
                        model.fmt_num(s['economy']), model.fmt_num(s['technology']),
                        _i(p.get('made')), _i(p.get('lost')),
-                       _i(p.get('kills')), _i(p.get('deaths'))))
+                       kills, deaths, kd))
     return ('<div class="pm-panel pm-scorepanel"><div class="pm-ph">'
             '<span class="pm-tag" style="--tc:#deb062">Scoreboard</span>'
-            '<span class="pm-sub2">Resources + army + technology. Units made / lost and kills / deaths.</span>'
+            '<span class="pm-sub2">Resources + army + technology. Units made / lost and K/D ratio.</span>'
             '</div>%s%s</div>' % (head, ''.join(rows)))
 
 

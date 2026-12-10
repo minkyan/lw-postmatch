@@ -503,8 +503,9 @@
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	margin: 0 0 14px;
-	padding: 0 2px;
+	margin: 14px 0 0;
+	padding: 10px 2px 0;
+	border-top: 1px solid rgba(255, 255, 255, 0.06);
 	color: #8f897f;
 	font-size: 10px;
 }

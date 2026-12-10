@@ -15,7 +15,7 @@ client at the end of the match.
 ## Features
 
 - **Report tab** - verdict, map/mode, per-player dossiers with Steam avatars
-  (faction crests for CPUs and missing Steam IDs), kills/deaths, army value,
+  (faction crests for CPUs and missing Steam IDs), K/D ratio, army value,
   APM/eAPM, population and role composition with a colour legend.
 - **Graphs tab** - a single-screen overview with the match timeline, economy
   (earned/spent/army and spend mix), and a scoreboard using Lambda Wars' own

@@ -9,7 +9,7 @@ At the end of a match the winning/losing players are replaced by a full-screen
 report:
 
 * **Report** - verdict, map/mode, per-player dossier with Steam avatar
-  (faction crest for CPUs and for players without a Steam ID), kills/deaths,
+  (faction crest for CPUs and for players without a Steam ID), K/D ratio,
   army value, orders/min, population, a player-coloured accent, a role strip
   with a colour legend, plus team totals. Team panels are neutral; only
   individual players carry a colour.
@@ -82,7 +82,7 @@ The Graphs tab is one screen, not a scrolling dashboard:
   time, an earned / spent / current-army table per team, and a 100% spend bar
   split into economy, army, defence and technology.
 * **Scoreboard** - one row per player with score, military, economy, technology,
-  units made/lost and kills/deaths.
+  units made/lost and K/D ratio.
 
 The timeline uses the 5 s living-army samples (the collector keeps no
 historical score series); the official formula is applied to the final totals in
