@@ -1,6 +1,6 @@
 # lw-postmatch
 
-**My Lambda Wars mods:** [lw-postmatch](https://github.com/minkyan/lw-postmatch) · [lambdawars-replay](https://github.com/minkyan/lambdawars-replay)
+**My Lambda Wars mods:** [lw-postmatch](https://github.com/minkyan/lw-postmatch) | [lambdawars-replay](https://github.com/minkyan/lambdawars-replay)
 
 An in-game post-game report for **Lambda Wars**.
 
