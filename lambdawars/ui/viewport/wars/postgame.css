@@ -499,6 +499,38 @@
 	background: rgba(255, 255, 255, 0.03);
 }
 
+#wars_pm_root .pm-rolekey {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	margin: 0 0 14px;
+	padding: 0 2px;
+	color: #8f897f;
+	font-size: 10px;
+}
+
+#wars_pm_root .pm-rolekey b {
+	margin-right: 18px;
+	color: #a3a7a9;
+	font-family: 'PM Roboto Condensed', Roboto Condensed, Arial, sans-serif;
+	font-size: 9px;
+	font-weight: 700;
+	letter-spacing: 0.16em;
+	text-transform: uppercase;
+}
+
+#wars_pm_root .pm-rolekey span {
+	margin-right: 16px;
+	white-space: nowrap;
+}
+
+#wars_pm_root .pm-rolekey i {
+	display: inline-block;
+	width: 8px;
+	height: 8px;
+	margin-right: 6px;
+}
+
 #wars_pm_root .pm-top {
 	margin-top: 6px;
 	overflow: hidden;

@@ -11,8 +11,8 @@ report:
 * **Report** - verdict, map/mode, per-player dossier with Steam avatar
   (faction crest for CPUs and for players without a Steam ID), kills/deaths,
   army value, orders/min, population, a player-coloured accent, a role strip
-  and top units, plus team totals. Team panels are neutral; only individual
-  players carry a colour.
+  with a colour legend, plus team totals. Team panels are neutral; only
+  individual players carry a colour.
 * **Graphs** - a single-screen overview: match timeline (living army value
   with capture and tech markers), economy (resources earned over time, an
   earned/spent/army table and a spend-category bar), and a scoreboard using

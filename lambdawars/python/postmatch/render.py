@@ -177,7 +177,7 @@ def _head(r, st, tab):
         esc(_type_label(r)),
         esc(str(r.get('map') or '').replace('hlw_', '').replace('_', ' ').upper()),
     )
-    sub = '%s &middot; %d players &middot; %s earned' % (
+    sub = '%s &middot; %d players &middot; %s resources earned' % (
         model.fmt_time(r.get('duration')), len(r.get('players') or []), model.fmt_num(earned))
     if r.get('result') == 'defeated':
         sub += ' &middot; you are out of this match'
@@ -217,6 +217,12 @@ def _role_strip(values, counts=None):
     return '<div class="pm-strip">%s</div>' % ''.join(segs)
 
 
+def _role_legend():
+    spans = ''.join('<span><i style="background:%s"></i>%s</span>' % (color, esc(name))
+                    for key, name, color in model.ROLES)
+    return '<div class="pm-rolekey"><b>Army composition</b>%s</div>' % spans
+
+
 def _stat(v, label, cls=''):
     return '<div class="pm-stat %s"><b>%s</b><small>%s</small></div>' % (cls, v, esc(label))
 
@@ -253,14 +259,6 @@ def _player_row(r, p):
         apm_txt = '&mdash;'
     else:
         apm_txt = '%d / %d' % (_i(p.get('apm')), _i(p.get('eapm')))
-    top = []
-    for u in (p.get('topUnits') or [])[:3]:
-        try:
-            t, role, made, lost = u[0], u[1], u[2], u[3]
-        except Exception:
-            continue
-        top.append('%s &times;%d' % (esc(model.pretty_name(t)), _i(made)))
-    top_line = ('<div class="pm-top"><span>%s</span></div>' % ' &middot; '.join(top)) if top else ''
     return (
         '<article class="pm-player" style="border-left-color:%s">'
         '%s'
@@ -268,7 +266,7 @@ def _player_row(r, p):
         '<div class="pm-pid"><div class="pm-name">%s%s</div>'
         '<div class="pm-fac">%s</div></div>'
         '<div class="pm-stats">%s%s%s%s</div>'
-        '%s%s'
+        '%s'
         '</div></article>'
         % (pc, _crest(p, pc),
            esc(name), cpu, esc(fac),
@@ -276,26 +274,19 @@ def _player_row(r, p):
            _stat(model.fmt_num(p.get('armyValue')), 'army value'),
            _stat(apm_txt, 'apm / eapm'),
            _stat('%d' % _i(p.get('pop')), 'population'),
-           _role_strip(p.get('roleValue'), p.get('roleCount')),
-           top_line))
+           _role_strip(p.get('roleValue'), p.get('roleCount'))))
 
 
 def _team_panel(r, t, label, cls):
     players = _team_players(r, t)
     rows = ''.join(_player_row(r, p) for p in players) or '<div class="pm-none">No players</div>'
     kd = '%d / %d' % (_i(t.get('kills')), _i(t.get('deaths')))
-    ratio = ''
-    if _i(t.get('deaths')) > 0:
-        ratio = '%.2f' % (_f(t.get('kills')) / _f(t.get('deaths')))
     foot = ('<div class="pm-team-foot">'
             '<span><b>%s</b> team K/D</span>'
-            '<span><b>%s</b> units made / lost</span>'
-            '<span><b>%s</b> destroyed</span>'
-            '<span><b>%s</b> earned</span>'
-            '<span><b>%s / %s</b> APM / eAPM</span>'
+            '<span><b>%s</b> units built / lost</span>'
+            '<span><b>%s</b> resources earned</span>'
             '</div>' % (kd, '%d / %d' % (_i(t.get('made')), _i(t.get('lost'))),
-                        model.fmt_num(t.get('valueKilled')), model.fmt_num(_sum_earned(t)),
-                        _i(t.get('apm')), _i(t.get('eapm'))))
+                        model.fmt_num(_sum_earned(t))))
     return ('<section class="pm-side %s"><div class="pm-slbl">%s</div>%s%s</section>'
             % (cls, esc(label), rows, foot))
 
@@ -342,7 +333,8 @@ def report_html(r, st):
             body = '<div class="pm-cols one">%s</div>' % _team_panel(r, ts[0], 'Team', 'win')
         else:
             body = _ffa_view(r, st)
-    return _head(r, st, 'report') + '<div class="pm-view">%s</div>' % body + _foot()
+    return _head(r, st, 'report') + '<div class="pm-view">%s%s</div>' % (
+        _role_legend(), body) + _foot()
 
 
 # ------------------------------------------------------------------ charts
