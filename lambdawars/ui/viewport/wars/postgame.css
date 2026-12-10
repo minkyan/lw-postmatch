@@ -1,0 +1,1922 @@
+/* Lambda Wars match report - in-game CEF overlay.
+   Styled after the current Lambda Wars menu (Roboto / Roboto Condensed, orange
+   accents, dark translucent panels, thin borders, corner brackets).
+   Written for Chromium 63: no flex gap, no min()/clamp(), no inset,
+   no aspect-ratio, no container queries, no :has(). */
+
+@font-face {
+	font-family: 'PM Roboto';
+	font-weight: 400;
+	src: url('../../fonts/roboto-v20-vietnamese_latin-ext_latin_greek-ext_greek_cyrillic-ext_cyrillic-regular.woff2') format('woff2');
+}
+
+@font-face {
+	font-family: 'PM Roboto';
+	font-weight: 500;
+	src: url('../../fonts/roboto-v20-vietnamese_latin-ext_latin_greek-ext_greek_cyrillic-ext_cyrillic-500.woff2') format('woff2');
+}
+
+@font-face {
+	font-family: 'PM Roboto';
+	font-weight: 700;
+	src: url('../../fonts/roboto-v20-vietnamese_latin-ext_latin_greek-ext_greek_cyrillic-ext_cyrillic-700.woff2') format('woff2');
+}
+
+@font-face {
+	font-family: 'PM Roboto Condensed';
+	font-weight: 700;
+	src: url('../../fonts/roboto-condensed-v18-vietnamese_latin-ext_latin_greek-ext_greek_cyrillic-ext_cyrillic-700.woff2') format('woff2');
+}
+
+#wars_pm_root.pm-root {
+	position: fixed;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	z-index: 500;
+	overflow-x: hidden;
+	overflow-y: auto;
+	background-color: #0c0b0a;
+	background-image: radial-gradient(ellipse at 35% 38%, rgba(12, 11, 10, 0.82), rgba(12, 11, 10, 0.97));
+	color: #e9e3d8;
+	font-family: 'PM Roboto', Roboto, Arial, sans-serif;
+	font-size: 14px;
+	line-height: 1.5;
+	text-align: left;
+	-webkit-user-select: none;
+	user-select: none;
+}
+
+#wars_pm_root.pm-root * {
+	box-sizing: border-box;
+}
+
+@keyframes pm-fade-in {
+	from {
+		opacity: 0;
+	}
+	to {
+		opacity: 1;
+	}
+}
+
+#wars_pm_root.pm-root.pm-fade-in {
+	animation: pm-fade-in 0.55s ease-out both;
+}
+
+#wars_pm_root::-webkit-scrollbar {
+	width: 12px;
+	height: 12px;
+}
+
+#wars_pm_root::-webkit-scrollbar-button {
+	display: none;
+	width: 0;
+	height: 0;
+}
+
+#wars_pm_root::-webkit-scrollbar-track {
+	background: rgba(255, 255, 255, 0.03);
+	box-shadow: none;
+}
+
+#wars_pm_root::-webkit-scrollbar-thumb {
+	background: #3a352c;
+	border: 2px solid #0c0b0a;
+	border-radius: 2px;
+}
+
+#wars_pm_root::-webkit-scrollbar-thumb:hover {
+	background: #cf880d;
+}
+
+#wars_pm_root .pm-wrap {
+	max-width: 1500px;
+	margin: 0 auto;
+	padding: 30px 36px 34px;
+}
+
+/* ---------------------------------------------------------------- head */
+
+#wars_pm_root .pm-head {
+	display: flex;
+	justify-content: space-between;
+	align-items: flex-end;
+	padding-bottom: 0;
+	margin-bottom: 20px;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+#wars_pm_root .pm-head-l {
+	min-width: 0;
+}
+
+#wars_pm_root .pm-kick {
+	font-family: 'PM Roboto Condensed', Roboto Condensed, Arial, sans-serif;
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: 0.23em;
+	text-transform: uppercase;
+	color: #cf880d;
+}
+
+#wars_pm_root .pm-verdict {
+	margin: 7px 0 4px;
+	font-family: 'PM Roboto', Roboto, Arial, sans-serif;
+	font-size: 48px;
+	font-weight: 500;
+	line-height: 1.05;
+	color: #e9e3d8;
+}
+
+#wars_pm_root .pm-verdict.win {
+	color: #5cc28b;
+}
+
+#wars_pm_root .pm-verdict.lose {
+	color: #e0645c;
+}
+
+#wars_pm_root .pm-sub {
+	font-size: 14px;
+	color: #a3a7a9;
+}
+
+#wars_pm_root .pm-tabs {
+	display: flex;
+	align-items: flex-end;
+	flex-shrink: 0;
+}
+
+#wars_pm_root .pm-tab {
+	position: relative;
+	margin-left: 28px;
+	padding: 10px 0 18px;
+	background: transparent;
+	border: 0;
+	color: #8f897f;
+	font-family: 'PM Roboto Condensed', Roboto Condensed, Arial, sans-serif;
+	font-size: 14px;
+	font-weight: 700;
+	letter-spacing: 0.18em;
+	text-transform: uppercase;
+	cursor: pointer;
+	border-radius: 0;
+	box-shadow: none;
+}
+
+#wars_pm_root .pm-tab:hover {
+	color: #ffffff;
+}
+
+#wars_pm_root .pm-tab.on {
+	color: #ffffff;
+}
+
+#wars_pm_root .pm-tab.on::after {
+	content: '';
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	height: 2px;
+	background: #cf880d;
+}
+
+#wars_pm_root .pm-view {
+	padding-top: 4px;
+}
+
+/* ---------------------------------------------------------------- jump bar */
+
+#wars_pm_root .pm-jump {
+	display: flex;
+	flex-wrap: wrap;
+	margin: 0 0 18px;
+	padding-bottom: 10px;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+#wars_pm_root .pm-jump a {
+	margin-right: 20px;
+	padding-bottom: 2px;
+	border-bottom: 1px solid transparent;
+	color: #8f897f;
+	font-family: 'PM Roboto Condensed', Roboto Condensed, Arial, sans-serif;
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: 0.18em;
+	text-transform: uppercase;
+	text-decoration: none;
+}
+
+#wars_pm_root .pm-jump a:hover {
+	color: #ffffff;
+	border-bottom-color: #cf880d;
+}
+
+/* ---------------------------------------------------------------- panels */
+
+#wars_pm_root .pm-side,
+#wars_pm_root .pm-panel,
+#wars_pm_root .pm-facts {
+	position: relative;
+	background: rgba(12, 11, 10, 0.72);
+	border: 1px solid rgba(255, 255, 255, 0.08);
+	border-radius: 4px;
+	box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+}
+
+#wars_pm_root .pm-side::before,
+#wars_pm_root .pm-panel::before,
+#wars_pm_root .pm-facts::before {
+	content: '';
+	position: absolute;
+	left: -1px;
+	top: -1px;
+	width: 18px;
+	height: 18px;
+	border-left: 2px solid #cf880d;
+	border-top: 2px solid #cf880d;
+	pointer-events: none;
+	z-index: 1;
+}
+
+#wars_pm_root .pm-side {
+	flex: 1 1 0;
+	min-width: 0;
+	margin-right: 24px;
+	padding: 18px 20px;
+}
+
+#wars_pm_root .pm-side.win {
+	background: rgba(255, 255, 255, 0.012);
+	border-color: rgba(255, 255, 255, 0.14);
+}
+
+#wars_pm_root .pm-side.win .pm-slbl {
+	color: #cf880d;
+}
+
+#wars_pm_root .pm-side.win::before {
+	border-color: #cf880d;
+}
+
+#wars_pm_root .pm-side:last-child {
+	margin-right: 0;
+}
+
+#wars_pm_root .pm-side.pm-ffa-panel {
+	max-width: 900px;
+	margin: 0 auto;
+}
+
+#wars_pm_root .pm-cols {
+	display: flex;
+	align-items: flex-start;
+}
+
+#wars_pm_root .pm-cols.one {
+	display: block;
+	max-width: 700px;
+	margin: 0 auto;
+}
+
+#wars_pm_root .pm-panel {
+	flex: 1 1 0;
+	min-width: 0;
+	margin-right: 18px;
+	padding: 16px 18px 18px;
+}
+
+#wars_pm_root .pm-panel:last-child {
+	margin-right: 0;
+	margin-bottom: 18px;
+}
+
+#wars_pm_root .pm-grid2 {
+	display: flex;
+	align-items: flex-start;
+	margin-bottom: 18px;
+}
+
+/* ---------------------------------------------------------------- team header */
+
+#wars_pm_root .pm-slbl {
+	display: flex;
+	align-items: center;
+	padding-bottom: 10px;
+	margin-bottom: 4px;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+	color: #ffffff;
+	font-family: 'PM Roboto Condensed', Roboto Condensed, Arial, sans-serif;
+	font-size: 13px;
+	font-weight: 700;
+	letter-spacing: 0.25em;
+	text-transform: uppercase;
+}
+
+/* ---------------------------------------------------------------- player rows */
+
+#wars_pm_root .pm-player {
+	display: flex;
+	align-items: flex-start;
+	padding: 14px 0 14px 12px;
+	border-left: 3px solid transparent;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+#wars_pm_root .pm-player:last-child {
+	border-bottom: 0;
+}
+
+#wars_pm_root .pm-crest {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex: 0 0 auto;
+	width: 44px;
+	height: 44px;
+	margin-right: 14px;
+	padding: 5px;
+	background: #1c1a17;
+	border: 1px solid rgba(255, 255, 255, 0.1);
+	border-radius: 3px;
+}
+
+#wars_pm_root .pm-crest.sm {
+	width: 34px;
+	height: 34px;
+	margin-right: 12px;
+	padding: 4px;
+}
+
+#wars_pm_root .pm-emblem {
+	display: block;
+	width: 30px;
+	height: 34px;
+	opacity: 0.95;
+}
+
+#wars_pm_root .pm-crest.sm .pm-emblem {
+	width: 22px;
+	height: 25px;
+}
+
+#wars_pm_root .pm-avatar {
+	display: block;
+	width: 32px;
+	height: 32px;
+	border-radius: 1px;
+	object-fit: cover;
+}
+
+#wars_pm_root .pm-crest.sm .pm-avatar {
+	width: 24px;
+	height: 24px;
+}
+
+#wars_pm_root .pm-avatar-fb {
+	display: none;
+}
+
+#wars_pm_root .pm-avatar-fb .pm-emblem {
+	width: 30px;
+	height: 32px;
+}
+
+#wars_pm_root .pm-crest.sm .pm-avatar-fb .pm-emblem {
+	width: 22px;
+	height: 24px;
+}
+
+#wars_pm_root .pm-pmain {
+	flex: 1 1 auto;
+	min-width: 0;
+	padding-top: 1px;
+}
+
+#wars_pm_root .pm-pid {
+	display: block;
+}
+
+#wars_pm_root .pm-name {
+	display: block;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	color: #ffffff;
+	font-family: 'PM Roboto', Roboto, Arial, sans-serif;
+	font-size: 18px;
+	font-weight: 500;
+	line-height: 1.25;
+}
+
+#wars_pm_root .pm-cpu {
+	display: inline-block;
+	margin-left: 8px;
+	padding: 1px 5px;
+	border: 1px solid rgba(255, 255, 255, 0.18);
+	border-radius: 2px;
+	color: #8f897f;
+	font-family: 'PM Roboto Condensed', Roboto Condensed, Arial, sans-serif;
+	font-size: 8px;
+	font-style: normal;
+	font-weight: 700;
+	letter-spacing: 0.12em;
+	vertical-align: 2px;
+}
+
+#wars_pm_root .pm-fac {
+	margin-top: 3px;
+	color: #8f897f;
+	font-family: 'PM Roboto Condensed', Roboto Condensed, Arial, sans-serif;
+	font-size: 10px;
+	font-weight: 700;
+	letter-spacing: 0.18em;
+	text-transform: uppercase;
+}
+
+#wars_pm_root .pm-stats {
+	display: flex;
+	margin-top: 8px;
+}
+
+#wars_pm_root .pm-stat {
+	flex: 1 1 0;
+	min-width: 0;
+	margin-right: 12px;
+	padding-top: 4px;
+	border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+#wars_pm_root .pm-stat:last-child {
+	margin-right: 0;
+}
+
+#wars_pm_root .pm-stat b {
+	display: block;
+	overflow: hidden;
+	white-space: nowrap;
+	color: #ece9e2;
+	font-family: 'PM Roboto', Roboto, Arial, sans-serif;
+	font-size: 17px;
+	font-weight: 500;
+	line-height: 1.15;
+}
+
+#wars_pm_root .pm-stat small {
+	display: block;
+	margin-top: 2px;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	color: #8f897f;
+	font-family: 'PM Roboto Condensed', Roboto Condensed, Arial, sans-serif;
+	font-size: 9px;
+	font-weight: 700;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+}
+
+#wars_pm_root .pm-strip {
+	display: flex;
+	height: 8px;
+	margin-top: 8px;
+	overflow: hidden;
+	background: rgba(255, 255, 255, 0.04);
+	border: 1px solid rgba(255, 255, 255, 0.06);
+	border-radius: 2px;
+}
+
+#wars_pm_root .pm-strip i {
+	display: block;
+	height: 100%;
+}
+
+#wars_pm_root .pm-strip-empty {
+	background: rgba(255, 255, 255, 0.03);
+}
+
+#wars_pm_root .pm-top {
+	margin-top: 6px;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	color: #8f897f;
+	font-size: 11px;
+}
+
+#wars_pm_root .pm-team-foot {
+	display: flex;
+	flex-wrap: wrap;
+	margin-top: 14px;
+	padding-top: 12px;
+	border-top: 1px solid rgba(255, 255, 255, 0.08);
+	color: #8f897f;
+	font-size: 11px;
+}
+
+#wars_pm_root .pm-team-foot span {
+	margin-right: 16px;
+}
+
+#wars_pm_root .pm-team-foot b {
+	margin-right: 4px;
+	color: #e9e3d8;
+	font-family: 'PM Roboto', Roboto, Arial, sans-serif;
+	font-size: 12px;
+	font-weight: 500;
+}
+
+#wars_pm_root .pm-none {
+	padding: 16px 0;
+	color: #8f897f;
+	font-size: 12px;
+}
+
+/* ---------------------------------------------------------------- FFA rows */
+
+#wars_pm_root .pm-rankrow {
+	display: flex;
+	align-items: flex-start;
+	padding: 14px 0;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+#wars_pm_root .pm-rankrow:last-child {
+	border-bottom: 0;
+}
+
+#wars_pm_root .pm-rank {
+	flex: 0 0 auto;
+	width: 34px;
+	padding-top: 7px;
+	text-align: center;
+	font-family: 'PM Roboto', Roboto, Arial, sans-serif;
+	font-size: 18px;
+	font-weight: 500;
+}
+
+/* ---------------------------------------------------------------- facts */
+
+#wars_pm_root .pm-facts {
+	display: flex;
+	margin-bottom: 18px;
+}
+
+#wars_pm_root .pm-facts > div {
+	flex: 1 1 0;
+	padding: 14px 18px;
+	border-right: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+#wars_pm_root .pm-facts > div:last-child {
+	border-right: 0;
+}
+
+#wars_pm_root .pm-facts small {
+	display: block;
+	color: #8f897f;
+	font-family: 'PM Roboto Condensed', Roboto Condensed, Arial, sans-serif;
+	font-size: 9px;
+	font-weight: 700;
+	letter-spacing: 0.16em;
+	text-transform: uppercase;
+}
+
+#wars_pm_root .pm-facts b {
+	display: block;
+	margin-top: 4px;
+	color: #ece9e2;
+	font-family: 'PM Roboto', Roboto, Arial, sans-serif;
+	font-size: 24px;
+	font-weight: 500;
+	line-height: 1;
+}
+
+/* ---------------------------------------------------------------- panel head */
+
+#wars_pm_root .pm-ph {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	min-height: 24px;
+	margin-bottom: 12px;
+}
+
+#wars_pm_root .pm-tag {
+	--tc: #cf880d;
+	display: inline-block;
+	margin-right: 12px;
+	padding: 0 0 0 9px;
+	border-left: 3px solid var(--tc);
+	color: var(--tc);
+	font-family: 'PM Roboto Condensed', Roboto Condensed, Arial, sans-serif;
+	font-size: 10px;
+	font-weight: 700;
+	line-height: 20px;
+	letter-spacing: 0.2em;
+	text-transform: uppercase;
+	white-space: nowrap;
+}
+
+#wars_pm_root .pm-sub2 {
+	color: #a3a7a9;
+	font-size: 12px;
+	line-height: 1.4;
+}
+
+#wars_pm_root .pm-sd {
+	display: flex;
+	margin-left: auto;
+	color: #8f897f;
+	font-family: 'PM Roboto Condensed', Roboto Condensed, Arial, sans-serif;
+	font-size: 9px;
+	font-weight: 700;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+}
+
+#wars_pm_root .pm-sd span {
+	margin-left: 14px;
+}
+
+#wars_pm_root .pm-sd i,
+#wars_pm_root .pm-key i,
+#wars_pm_root .pm-mini-h i,
+#wars_pm_root .pm-armykey i {
+	display: inline-block;
+	width: 8px;
+	height: 8px;
+	margin-right: 5px;
+	background: var(--c);
+	vertical-align: 0;
+}
+
+/* ---------------------------------------------------------------- charts */
+
+#wars_pm_root .pm-svg {
+	display: block;
+	width: 100%;
+	height: auto;
+	overflow: visible;
+}
+
+#wars_pm_root .pm-gl {
+	stroke: rgba(255, 255, 255, 0.06);
+	stroke-width: 1;
+}
+
+#wars_pm_root .pm-mid {
+	stroke: #0c0b0a;
+	stroke-width: 2;
+}
+
+#wars_pm_root .pm-lbl {
+	fill: #8f897f;
+	font-family: 'PM Roboto', Roboto, Arial, sans-serif;
+	font-size: 10px;
+	font-weight: 400;
+	letter-spacing: 0.02em;
+}
+
+#wars_pm_root .pm-teamname {
+	fill: #e9e3d8;
+	font-family: 'PM Roboto Condensed', Roboto Condensed, Arial, sans-serif;
+	font-size: 10px;
+	font-weight: 700;
+	letter-spacing: 0.1em;
+}
+
+#wars_pm_root .pm-legend {
+	display: flex;
+	flex-wrap: wrap;
+	margin-top: 8px;
+	color: #8f897f;
+	font-size: 10px;
+	font-weight: 400;
+}
+
+#wars_pm_root .pm-key {
+	margin-right: 14px;
+}
+
+#wars_pm_root .pm-armykey {
+	display: flex;
+	margin: 0 0 6px 2px;
+	color: #8f897f;
+	font-family: 'PM Roboto Condensed', Roboto Condensed, Arial, sans-serif;
+	font-size: 10px;
+	font-weight: 700;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+}
+
+#wars_pm_root .pm-armykey span {
+	margin-right: 18px;
+}
+
+#wars_pm_root .pm-minis {
+	display: flex;
+	margin: 0 -8px;
+}
+
+#wars_pm_root .pm-mini {
+	flex: 1 1 0;
+	min-width: 0;
+	padding: 0 8px;
+}
+
+#wars_pm_root .pm-mini-h {
+	margin-bottom: 4px;
+	color: #8f897f;
+	font-family: 'PM Roboto Condensed', Roboto Condensed, Arial, sans-serif;
+	font-size: 9px;
+	font-weight: 700;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+}
+
+/* ---------------------------------------------------------------- economy table */
+
+#wars_pm_root .pm-etable {
+	margin-top: 12px;
+	font-size: 11px;
+}
+
+#wars_pm_root .pm-eh {
+	padding-bottom: 5px;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+	color: #8f897f;
+	font-family: 'PM Roboto Condensed', Roboto Condensed, Arial, sans-serif;
+	font-size: 9px;
+	font-weight: 700;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+}
+
+#wars_pm_root .pm-etable .pm-eh {
+	display: inline-block;
+	width: 33%;
+}
+
+#wars_pm_root .pm-etable .pm-eh:first-child {
+	width: 34%;
+}
+
+#wars_pm_root .pm-er {
+	display: flex;
+	padding: 5px 0;
+	border-bottom: 1px dotted rgba(255, 255, 255, 0.06);
+}
+
+#wars_pm_root .pm-er > div {
+	flex: 1 1 0;
+	text-align: right;
+}
+
+#wars_pm_root .pm-er > div:first-child {
+	flex: 1.05 1 0;
+	text-align: left;
+	color: #8f897f;
+}
+
+#wars_pm_root .pm-er b {
+	color: #e9e3d8;
+	font-family: 'PM Roboto', Roboto, Arial, sans-serif;
+	font-size: 12px;
+	font-weight: 500;
+}
+
+#wars_pm_root .pm-er span {
+	color: #8f897f;
+	font-size: 10px;
+}
+
+#wars_pm_root .pm-er-last {
+	padding-top: 7px;
+	border-top: 1px solid rgba(255, 255, 255, 0.08);
+	border-bottom: 0;
+}
+
+#wars_pm_root .pm-cat {
+	margin-top: 12px;
+}
+
+#wars_pm_root .pm-catrow {
+	display: flex;
+	align-items: center;
+	margin-bottom: 4px;
+}
+
+#wars_pm_root .pm-catn {
+	flex: 0 0 auto;
+	width: 84px;
+	color: #8f897f;
+	font-family: 'PM Roboto Condensed', Roboto Condensed, Arial, sans-serif;
+	font-size: 9px;
+	font-weight: 700;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+}
+
+#wars_pm_root .pm-catbars {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+#wars_pm_root .pm-catbar {
+	height: 7px;
+	margin: 2px 0;
+	background: rgba(255, 255, 255, 0.04);
+	border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+#wars_pm_root .pm-catbar i {
+	display: block;
+	height: 100%;
+}
+
+/* ---------------------------------------------------------------- trades */
+
+#wars_pm_root .pm-trade {
+	display: flex;
+	align-items: flex-start;
+	padding: 10px 0;
+	border-bottom: 1px dotted rgba(255, 255, 255, 0.06);
+}
+
+#wars_pm_root .pm-twho {
+	flex: 0 0 auto;
+	width: 130px;
+	padding-right: 12px;
+	font-family: 'PM Roboto', Roboto, Arial, sans-serif;
+	font-size: 12px;
+	font-weight: 500;
+	line-height: 1.2;
+}
+
+#wars_pm_root .pm-tbars {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+#wars_pm_root .pm-tbar {
+	position: relative;
+	height: 14px;
+	background: rgba(255, 255, 255, 0.04);
+	border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+#wars_pm_root .pm-tbar i {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: 0;
+	display: block;
+}
+
+#wars_pm_root .pm-tbar u {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	width: 1px;
+	background: #0c0b0a;
+}
+
+#wars_pm_root .pm-tcnt {
+	display: flex;
+	justify-content: space-between;
+	margin-top: 3px;
+	color: #8f897f;
+	font-size: 9px;
+}
+
+#wars_pm_root .pm-tkd {
+	flex: 0 0 auto;
+	width: 64px;
+	text-align: right;
+}
+
+#wars_pm_root .pm-tkd b {
+	display: block;
+	color: #e9e3d8;
+	font-family: 'PM Roboto', Roboto, Arial, sans-serif;
+	font-size: 18px;
+	font-weight: 500;
+	line-height: 1;
+}
+
+#wars_pm_root .pm-tkd small {
+	display: block;
+	color: #8f897f;
+	font-family: 'PM Roboto Condensed', Roboto Condensed, Arial, sans-serif;
+	font-size: 8px;
+	font-weight: 700;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+}
+
+#wars_pm_root .pm-ratio {
+	display: flex;
+	align-items: baseline;
+	margin-top: 10px;
+	padding-top: 10px;
+	border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+#wars_pm_root .pm-ratio b {
+	margin-right: 8px;
+	font-family: 'PM Roboto', Roboto, Arial, sans-serif;
+	font-size: 22px;
+	font-weight: 500;
+	line-height: 1;
+	white-space: nowrap;
+}
+
+#wars_pm_root .pm-ratio span {
+	color: #a3a7a9;
+	font-size: 11px;
+}
+
+/* ---------------------------------------------------------------- unit report */
+
+#wars_pm_root .pm-ucols {
+	display: flex;
+	align-items: flex-start;
+}
+
+#wars_pm_root .pm-ucol {
+	flex: 1 1 0;
+	min-width: 0;
+	margin-right: 24px;
+}
+
+#wars_pm_root .pm-ucol:last-child {
+	margin-right: 0;
+}
+
+#wars_pm_root .pm-ucol h4 {
+	margin: 0 0 8px;
+	font-family: 'PM Roboto Condensed', Roboto Condensed, Arial, sans-serif;
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: 0.18em;
+	text-transform: uppercase;
+}
+
+#wars_pm_root .pm-ur {
+	padding: 6px 0;
+	border-bottom: 1px dotted rgba(255, 255, 255, 0.06);
+}
+
+#wars_pm_root .pm-urn {
+	display: inline-block;
+	width: 74%;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	color: #e9e3d8;
+	font-family: 'PM Roboto', Roboto, Arial, sans-serif;
+	font-size: 11px;
+	font-weight: 500;
+	vertical-align: bottom;
+}
+
+#wars_pm_root .pm-urn small {
+	margin-left: 8px;
+	color: #8f897f;
+	font-size: 9px;
+	font-weight: 400;
+}
+
+#wars_pm_root .pm-urp {
+	display: inline-block;
+	width: 24%;
+	text-align: right;
+	color: #e9e3d8;
+	font-family: 'PM Roboto', Roboto, Arial, sans-serif;
+	font-size: 12px;
+	font-weight: 500;
+}
+
+#wars_pm_root .pm-urb {
+	height: 4px;
+	margin-top: 4px;
+	background: rgba(255, 255, 255, 0.04);
+	border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+#wars_pm_root .pm-urb i {
+	display: block;
+	height: 100%;
+	background: var(--c);
+}
+
+#wars_pm_root .pm-urc {
+	margin-top: 3px;
+	color: #8f897f;
+	font-size: 9px;
+}
+
+/* ---------------------------------------------------------------- APM */
+
+#wars_pm_root .pm-apmtable {
+	margin-top: 12px;
+	overflow-x: auto;
+}
+
+#wars_pm_root .pm-apmhead,
+#wars_pm_root .pm-apmrow {
+	display: flex;
+	align-items: center;
+	min-width: 620px;
+	padding: 5px 6px;
+}
+
+#wars_pm_root .pm-apmhead {
+	border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+	color: #8f897f;
+	font-family: 'PM Roboto Condensed', Roboto Condensed, Arial, sans-serif;
+	font-size: 9px;
+	font-weight: 700;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+}
+
+#wars_pm_root .pm-apmrow {
+	border-bottom: 1px dotted rgba(255, 255, 255, 0.06);
+	color: #c9c2b6;
+	font-size: 12px;
+}
+
+#wars_pm_root .pm-apmhead span,
+#wars_pm_root .pm-apmrow span {
+	flex: 0 0 54px;
+	text-align: right;
+}
+
+#wars_pm_root .pm-apmhead span:first-child,
+#wars_pm_root .pm-apmrow span:first-child {
+	flex: 1 1 auto;
+	padding-right: 12px;
+	text-align: left;
+}
+
+#wars_pm_root .pm-apmn {
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	font-family: 'PM Roboto', Roboto, Arial, sans-serif;
+	font-size: 11px;
+	font-weight: 500;
+}
+
+#wars_pm_root .pm-note2 {
+	margin-top: 12px;
+	padding-top: 10px;
+	border-top: 1px solid rgba(255, 255, 255, 0.08);
+	color: #8f897f;
+	font-size: 10px;
+	line-height: 1.55;
+}
+
+/* ---------------------------------------------------------------- key moments */
+
+#wars_pm_root .pm-marks {
+	display: flex;
+	flex-wrap: wrap;
+}
+
+#wars_pm_root .pm-mark {
+	display: flex;
+	align-items: center;
+	width: 50%;
+	padding: 4px 10px 4px 0;
+	color: #c9c2b6;
+	font-size: 11px;
+}
+
+#wars_pm_root .pm-mt {
+	flex: 0 0 auto;
+	width: 44px;
+	color: #8f897f;
+	font-family: 'PM Roboto', Roboto, Arial, sans-serif;
+	font-size: 11px;
+	font-weight: 500;
+}
+
+#wars_pm_root .pm-mark i {
+	display: inline-block;
+	flex: 0 0 auto;
+	width: 7px;
+	height: 7px;
+	margin-right: 8px;
+}
+
+#wars_pm_root .pm-mx {
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+/* ---------------------------------------------------------------- footer */
+
+#wars_pm_root .pm-foot {
+	display: flex;
+	justify-content: flex-end;
+	margin-top: 24px;
+	padding-top: 18px;
+	border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+#wars_pm_root .pm-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	height: 38px;
+	margin-left: 10px;
+	padding: 0 18px;
+	background: rgba(12, 11, 10, 0.4);
+	border: 1px solid rgba(255, 255, 255, 0.2);
+	border-radius: 2px;
+	outline: none;
+	color: #e9e3d8;
+	font-family: 'PM Roboto Condensed', Roboto Condensed, Arial, sans-serif;
+	font-size: 13px;
+	font-weight: 700;
+	letter-spacing: 0.18em;
+	text-transform: uppercase;
+	white-space: nowrap;
+	cursor: pointer;
+	box-shadow: none;
+	transition: all 0.2s;
+}
+
+#wars_pm_root .pm-btn:hover {
+	background: rgba(255, 255, 255, 0.1);
+	border-color: rgba(255, 255, 255, 0.4);
+	color: #ffffff;
+}
+
+#wars_pm_root .pm-btn.primary {
+	background: #cf880d;
+	border-color: #cf880d;
+	color: #1a1206;
+}
+
+#wars_pm_root .pm-btn.primary:hover {
+	background: #deb062;
+	border-color: #deb062;
+	color: #1a1206;
+}
+
+/* ---------------------------------------------------------------- waiting */
+
+#wars_pm_root .pm-wait {
+	padding: 18vh 20px 20px;
+	text-align: center;
+}
+
+#wars_pm_root .pm-spin {
+	width: 34px;
+	height: 34px;
+	margin: 0 auto 16px;
+	border: 2px solid rgba(255, 255, 255, 0.12);
+	border-top-color: #cf880d;
+	border-radius: 50%;
+	-webkit-animation: pmspin 0.9s linear infinite;
+	animation: pmspin 0.9s linear infinite;
+}
+
+@-webkit-keyframes pmspin {
+	from { -webkit-transform: rotate(0deg); }
+	to { -webkit-transform: rotate(360deg); }
+}
+
+@keyframes pmspin {
+	from { transform: rotate(0deg); }
+	to { transform: rotate(360deg); }
+}
+
+#wars_pm_root .pm-wait-t {
+	color: #ece9e2;
+	font-family: 'PM Roboto', Roboto, Arial, sans-serif;
+	font-size: 22px;
+	font-weight: 500;
+}
+
+#wars_pm_root .pm-wait-s {
+	margin-top: 6px;
+	color: #a3a7a9;
+	font-size: 13px;
+}
+
+#wars_pm_root .pm-note {
+	margin-top: 14px;
+	color: #a3a7a9;
+	font-size: 12px;
+}
+
+#wars_pm_root .pm-note.bad {
+	color: #e0645c;
+}
+
+#wars_pm_root .pm-err {
+	max-width: 900px;
+	margin: 16px auto 0;
+	padding: 12px;
+	border: 1px solid #e0645c;
+	border-radius: 3px;
+	background: rgba(224, 100, 92, 0.08);
+	color: #f0b3ae;
+	font-size: 11px;
+	text-align: left;
+	white-space: pre-wrap;
+	overflow: auto;
+}
+
+/* ---------------------------------------------------------------- graphs overview */
+
+#wars_pm_root .pm-wrap-graphs {
+	display: flex;
+	flex-direction: column;
+	min-height: 100%;
+}
+
+#wars_pm_root .pm-wrap-graphs .pm-foot {
+	margin-top: auto;
+	padding-top: 14px;
+}
+
+#wars_pm_root .pm-wrap-graphs .pm-scorepanel {
+	flex: 0 0 auto;
+}
+
+#wars_pm_root .pm-wrap-graphs.pm-teams4 .pm-ec .pm-mix {
+	display: none;
+}
+
+#wars_pm_root .pm-wrap-graphs .pm-view {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	min-height: 0;
+	padding-top: 0;
+}
+
+#wars_pm_root .pm-wrap-graphs .pm-graphs {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	justify-content: center;
+	min-height: 0;
+}
+
+#wars_pm_root .pm-graphs {
+	display: flex;
+	flex-direction: column;
+}
+
+#wars_pm_root .pm-main2 {
+	display: flex;
+	align-items: stretch;
+	height: 330px;
+	margin-bottom: 14px;
+}
+
+#wars_pm_root .pm-main2 > .pm-panel {
+	margin-bottom: 0;
+}
+
+#wars_pm_root .pm-tl {
+	flex: 1 1 62%;
+	min-height: 0;
+	margin: 0 14px 0 0;
+	display: flex;
+	flex-direction: column;
+}
+
+#wars_pm_root .pm-ec {
+	flex: 1 1 38%;
+	min-height: 0;
+	margin: 0;
+	display: flex;
+	flex-direction: column;
+}
+
+#wars_pm_root .pm-chart {
+	position: relative;
+	width: 100%;
+	min-height: 0;
+}
+
+#wars_pm_root .pm-tl .pm-chart {
+	flex: 1 1 auto;
+	height: auto;
+}
+
+#wars_pm_root .pm-ec .pm-chart {
+	flex: 1 1 auto;
+	height: auto;
+	min-height: 96px;
+}
+
+#wars_pm_root .pm-chart .pm-svg {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+
+#wars_pm_root .pm-markline {
+	stroke-width: 1;
+	stroke-opacity: 0.18;
+	stroke-dasharray: 2 4;
+}
+
+#wars_pm_root .pm-scorepanel {
+	margin: 0;
+	padding: 12px 18px 10px;
+}
+
+#wars_pm_root .pm-schead,
+#wars_pm_root .pm-scrow {
+	display: flex;
+	align-items: center;
+	min-width: 620px;
+	padding: 4px 4px;
+}
+
+#wars_pm_root .pm-schead {
+	border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+	color: #8f897f;
+	font-family: 'PM Roboto Condensed', Roboto Condensed, Arial, sans-serif;
+	font-size: 9px;
+	font-weight: 700;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+}
+
+#wars_pm_root .pm-scrow {
+	border-bottom: 1px dotted rgba(255, 255, 255, 0.06);
+	color: #c9c2b6;
+	font-size: 12px;
+}
+
+#wars_pm_root .pm-schead span,
+#wars_pm_root .pm-scrow span {
+	flex: 0 0 74px;
+	text-align: right;
+}
+
+#wars_pm_root .pm-schead span:first-child,
+#wars_pm_root .pm-scrow span:first-child {
+	flex: 1 1 auto;
+	padding-right: 10px;
+	text-align: left;
+}
+
+#wars_pm_root .pm-scname {
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	font-family: 'PM Roboto', Roboto, Arial, sans-serif;
+	font-size: 11px;
+	font-weight: 500;
+}
+
+#wars_pm_root .pm-scname i {
+	display: inline-block;
+	width: 7px;
+	height: 7px;
+	margin-right: 7px;
+	background: var(--c);
+}
+
+#wars_pm_root .pm-scv {
+	color: #e9e3d8;
+	font-weight: 500;
+}
+
+#wars_pm_root .pm-et2head,
+#wars_pm_root .pm-et2row {
+	display: flex;
+	align-items: center;
+	padding: 4px 0;
+	border-bottom: 1px dotted rgba(255, 255, 255, 0.06);
+	font-size: 11px;
+}
+
+#wars_pm_root .pm-et2head {
+	border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+	color: #8f897f;
+	font-family: 'PM Roboto Condensed', Roboto Condensed, Arial, sans-serif;
+	font-size: 9px;
+	font-weight: 700;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+}
+
+#wars_pm_root .pm-et2head span:nth-child(1),
+#wars_pm_root .pm-et2row span:nth-child(1) {
+	flex: 1.1 1 0;
+	padding-right: 8px;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+#wars_pm_root .pm-et2head span:nth-child(2),
+#wars_pm_root .pm-et2row span:nth-child(2) {
+	flex: 1.6 1 0;
+	text-align: right;
+}
+
+#wars_pm_root .pm-et2head span:nth-child(3),
+#wars_pm_root .pm-et2head span:nth-child(4),
+#wars_pm_root .pm-et2row span:nth-child(3),
+#wars_pm_root .pm-et2row span:nth-child(4) {
+	flex: 0 0 56px;
+	text-align: right;
+}
+
+#wars_pm_root .pm-et2name {
+	font-family: 'PM Roboto', Roboto, Arial, sans-serif;
+	font-size: 11px;
+	font-weight: 500;
+}
+
+#wars_pm_root .pm-mix {
+	margin-top: 8px;
+}
+
+#wars_pm_root .pm-mixrow {
+	display: flex;
+	align-items: center;
+	margin: 3px 0;
+}
+
+#wars_pm_root .pm-mixname {
+	flex: 0 0 112px;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	font-family: 'PM Roboto', Roboto, Arial, sans-serif;
+	font-size: 10px;
+	font-weight: 500;
+}
+
+#wars_pm_root .pm-mixbar {
+	flex: 1 1 auto;
+	display: flex;
+	height: 8px;
+	background: rgba(255, 255, 255, 0.04);
+	border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+#wars_pm_root .pm-mixbar i {
+	display: block;
+	height: 100%;
+}
+
+#wars_pm_root .pm-mixlegend {
+	margin-top: 6px;
+	color: #8f897f;
+	font-size: 9px;
+}
+
+#wars_pm_root .pm-mixlegend span {
+	margin-right: 12px;
+}
+
+#wars_pm_root .pm-mixlegend i {
+	display: inline-block;
+	width: 7px;
+	height: 7px;
+	margin-right: 4px;
+}
+
+/* ---------------------------------------------------------------- narrow */
+
+@media (max-width: 1180px) {
+	#wars_pm_root .pm-wrap {
+		padding: 22px 22px 26px;
+	}
+
+	#wars_pm_root .pm-head {
+		display: block;
+	}
+
+	#wars_pm_root .pm-tabs {
+		margin-top: 12px;
+	}
+
+	#wars_pm_root .pm-tab {
+		margin-left: 0;
+		margin-right: 26px;
+	}
+
+	#wars_pm_root .pm-verdict {
+		font-size: 40px;
+	}
+
+	#wars_pm_root .pm-cols,
+	#wars_pm_root .pm-grid2,
+	#wars_pm_root .pm-ucols {
+		display: block;
+	}
+
+	#wars_pm_root .pm-side,
+	#wars_pm_root .pm-panel,
+	#wars_pm_root .pm-ucol {
+		margin: 0 0 16px 0;
+	}
+
+
+	#wars_pm_root .pm-mark {
+		width: 100%;
+	}
+
+	#wars_pm_root .pm-facts > div {
+		padding: 12px 14px;
+	}
+}
+
+@media (max-width: 720px) {
+	#wars_pm_root .pm-wrap {
+		padding: 16px 12px 20px;
+	}
+
+	#wars_pm_root .pm-minis {
+		display: block;
+	}
+
+	#wars_pm_root .pm-mini {
+		margin-bottom: 8px;
+	}
+
+	#wars_pm_root .pm-stats {
+		flex-wrap: wrap;
+	}
+
+	#wars_pm_root .pm-stat {
+		flex: 0 0 48%;
+		margin-right: 4%;
+		margin-bottom: 4px;
+	}
+
+	#wars_pm_root .pm-crest {
+		width: 38px;
+		height: 38px;
+		margin-right: 10px;
+	}
+
+	#wars_pm_root .pm-top {
+		display: none;
+	}
+
+	#wars_pm_root .pm-facts {
+		display: block;
+	}
+
+	#wars_pm_root .pm-facts > div {
+		border-right: 0;
+		border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+	}
+}
+
+/* ---- graphs screen height fitting ---- */
+
+@media (min-height: 1080px) {
+	#wars_pm_root .pm-main2 {
+		height: 380px;
+	}
+}
+
+@media (min-height: 1200px) {
+	#wars_pm_root .pm-facts b {
+		font-size: 28px;
+	}
+
+	#wars_pm_root .pm-scorepanel {
+		padding: 16px 22px 14px;
+	}
+
+	#wars_pm_root .pm-schead {
+		font-size: 10px;
+	}
+
+	#wars_pm_root .pm-scrow {
+		padding: 7px 6px;
+		font-size: 14px;
+	}
+
+	#wars_pm_root .pm-scname {
+		font-size: 13px;
+	}
+
+	#wars_pm_root .pm-schead span,
+	#wars_pm_root .pm-scrow span {
+		flex: 0 0 88px;
+	}
+}
+
+@media (min-height: 1300px) {
+	#wars_pm_root .pm-main2 {
+		height: 440px;
+	}
+}
+
+@media (min-width: 2000px) and (min-height: 1400px) {
+	#wars_pm_root .pm-main2 {
+		height: 500px;
+	}
+}
+
+@media (min-height: 1560px) {
+	#wars_pm_root .pm-main2 {
+		height: 520px;
+	}
+}
+
+@media (min-width: 2000px) and (min-height: 1300px) {
+	#wars_pm_root .pm-wrap {
+		max-width: 1900px;
+	}
+
+	#wars_pm_root .pm-wrap-graphs {
+		padding: 34px 48px 30px;
+	}
+
+	#wars_pm_root .pm-kick {
+		font-size: 13px;
+	}
+
+	#wars_pm_root .pm-verdict {
+		font-size: 60px;
+	}
+
+	#wars_pm_root .pm-sub {
+		font-size: 16px;
+	}
+
+	#wars_pm_root .pm-tab {
+		font-size: 16px;
+	}
+
+	#wars_pm_root .pm-facts small {
+		font-size: 10px;
+	}
+
+	#wars_pm_root .pm-facts b {
+		font-size: 32px;
+	}
+
+	#wars_pm_root .pm-tag {
+		font-size: 11px;
+	}
+
+	#wars_pm_root .pm-sub2 {
+		font-size: 13px;
+	}
+
+	#wars_pm_root .pm-scorepanel {
+		padding: 18px 26px 16px;
+	}
+
+	#wars_pm_root .pm-schead {
+		font-size: 10px;
+	}
+
+	#wars_pm_root .pm-scrow {
+		padding: 8px 6px;
+		font-size: 15px;
+	}
+
+	#wars_pm_root .pm-scname {
+		font-size: 14px;
+	}
+
+	#wars_pm_root .pm-schead span,
+	#wars_pm_root .pm-scrow span {
+		flex: 0 0 96px;
+	}
+}
+
+@media (max-height: 1030px) {
+	#wars_pm_root .pm-facts {
+		align-items: baseline;
+		margin-bottom: 12px;
+		padding: 6px 12px;
+	}
+
+	#wars_pm_root .pm-facts > div {
+		flex: 0 1 auto;
+		padding: 0 20px 0 0;
+		border-right: 0;
+	}
+
+	#wars_pm_root .pm-facts small {
+		display: inline;
+		margin-right: 6px;
+	}
+
+	#wars_pm_root .pm-facts b {
+		display: inline;
+		margin-top: 0;
+		font-size: 16px;
+	}
+
+	#wars_pm_root .pm-main2 {
+		height: 300px;
+	}
+
+	#wars_pm_root .pm-ec .pm-mix {
+		display: none;
+	}
+
+	#wars_pm_root .pm-scorepanel {
+		padding: 10px 14px 8px;
+	}
+
+	#wars_pm_root .pm-scorepanel .pm-ph {
+		margin-bottom: 5px;
+	}
+
+	#wars_pm_root .pm-schead,
+	#wars_pm_root .pm-scrow {
+		padding: 3px 4px;
+	}
+
+	#wars_pm_root .pm-scrow {
+		font-size: 11px;
+	}
+}
+
+@media (max-height: 820px) {
+	#wars_pm_root .pm-wrap-graphs {
+		padding: 16px 26px 14px;
+	}
+
+	#wars_pm_root .pm-wrap-graphs .pm-head {
+		margin-bottom: 12px;
+	}
+
+	#wars_pm_root .pm-verdict {
+		margin: 5px 0 2px;
+		font-size: 40px;
+	}
+
+	#wars_pm_root .pm-kick {
+		font-size: 11px;
+	}
+
+	#wars_pm_root .pm-tab {
+		padding: 8px 0 12px;
+	}
+
+	#wars_pm_root .pm-main2 {
+		height: 280px;
+		margin-bottom: 8px;
+	}
+
+	#wars_pm_root .pm-panel {
+		padding: 12px 14px;
+	}
+
+	#wars_pm_root .pm-ph {
+		margin-bottom: 6px;
+	}
+
+	#wars_pm_root .pm-tag {
+		line-height: 18px;
+	}
+
+	#wars_pm_root .pm-sub2 {
+		font-size: 11px;
+	}
+
+	#wars_pm_root .pm-ec .pm-mix {
+		display: none;
+	}
+
+	#wars_pm_root .pm-facts {
+		align-items: baseline;
+		margin-bottom: 10px;
+		padding: 5px 12px;
+	}
+
+	#wars_pm_root .pm-facts > div {
+		flex: 0 1 auto;
+		padding: 0 20px 0 0;
+		border-right: 0;
+	}
+
+	#wars_pm_root .pm-facts small {
+		display: inline;
+		margin-right: 6px;
+		font-size: 9px;
+	}
+
+	#wars_pm_root .pm-facts b {
+		display: inline;
+		margin-top: 0;
+		font-size: 15px;
+	}
+
+	#wars_pm_root .pm-scorepanel {
+		padding: 8px 12px 6px;
+	}
+
+	#wars_pm_root .pm-scorepanel .pm-ph {
+		margin-bottom: 4px;
+	}
+
+	#wars_pm_root .pm-schead,
+	#wars_pm_root .pm-scrow {
+		padding: 2px 4px;
+	}
+
+	#wars_pm_root .pm-schead {
+		font-size: 8px;
+	}
+
+	#wars_pm_root .pm-scrow {
+		font-size: 10px;
+	}
+
+	#wars_pm_root .pm-et2head,
+	#wars_pm_root .pm-et2row {
+		padding: 3px 0;
+	}
+
+	#wars_pm_root .pm-foot {
+		padding-top: 10px;
+	}
+
+	#wars_pm_root .pm-btn {
+		height: 32px;
+	}
+}
+
+@media (max-height: 740px) {
+	#wars_pm_root .pm-wrap-graphs {
+		padding: 12px 24px 10px;
+	}
+
+	#wars_pm_root .pm-wrap-graphs .pm-head {
+		margin-bottom: 8px;
+	}
+
+	#wars_pm_root .pm-wrap-graphs.pm-many .pm-facts {
+		display: none;
+	}
+
+	#wars_pm_root .pm-main2 {
+		height: 296px;
+	}
+}
+
+@media (min-width: 861px) and (max-width: 1180px) {
+	#wars_pm_root .pm-head {
+		display: flex;
+	}
+
+	#wars_pm_root .pm-tabs {
+		margin-top: 0;
+	}
+
+	#wars_pm_root .pm-tab {
+		margin-left: 28px;
+		margin-right: 0;
+	}
+
+	#wars_pm_root .pm-verdict {
+		font-size: 44px;
+	}
+}
+
+@media (max-width: 900px) {
+	#wars_pm_root .pm-main2 {
+		display: block;
+		height: auto;
+	}
+
+	#wars_pm_root .pm-tl {
+		margin: 0 0 14px 0;
+	}
+
+	#wars_pm_root .pm-tl .pm-chart {
+		height: 220px;
+	}
+
+	#wars_pm_root .pm-ec .pm-chart {
+		height: 120px;
+	}
+
+	#wars_pm_root .pm-cold {
+		display: none;
+	}
+}

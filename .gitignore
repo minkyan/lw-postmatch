@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+*.pyo
+lw_postmatch.log
+lw_postmatch.log.1
+lw_report.json
+lw_report_debug.json
+lw_reports/
+.vscode/
+.idea/
