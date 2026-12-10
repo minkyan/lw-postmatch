@@ -547,7 +547,10 @@
 	padding-top: 12px;
 	border-top: 1px solid rgba(255, 255, 255, 0.08);
 	color: #8f897f;
-	font-size: 11px;
+	font-family: 'PM Roboto Condensed', Roboto Condensed, Arial, sans-serif;
+	font-size: 9px;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
 }
 
 #wars_pm_root .pm-team-foot span {
@@ -560,6 +563,8 @@
 	font-family: 'PM Roboto', Roboto, Arial, sans-serif;
 	font-size: 12px;
 	font-weight: 500;
+	letter-spacing: 0;
+	text-transform: none;
 }
 
 #wars_pm_root .pm-none {
