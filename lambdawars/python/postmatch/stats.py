@@ -34,6 +34,8 @@ HOLD_SECONDS = 3600.0
 APM_DEDUPE_SEC = model.APM_DEDUPE_SEC
 APM_MOVE_EPS = model.APM_MOVE_EPS
 APM_STAND_EPS = model.APM_STAND_EPS
+APM_SELECT_DEDUPE_SEC = model.APM_SELECT_DEDUPE_SEC
+APM_SELECT_EVENT_SEC = model.APM_SELECT_EVENT_SEC
 
 S = {
     'active': False, 'finished': False, 't0': None, 'last_t': 0.0,
@@ -47,6 +49,7 @@ S = {
     'b_made': {}, 'b_lost': {}, 'b_killed': {}, 'orders': {},
     'earned': {}, 'spent': {}, 'spent_cat': {},
     'apm_raw': {}, 'apm_eff': {}, 'act': {}, 'last_order': {},
+    'sel_last': {}, 'sel_eff': {},
     'report': None, 'errs': 0,
 }
 
@@ -316,6 +319,8 @@ def _reset(t):
     S['apm_eff'] = {}
     S['act'] = {}
     S['last_order'] = {}
+    S['sel_last'] = {}
+    S['sel_eff'] = {}
     S['report'] = None
     log('match tracking started at t=%.1f' % t)
 
@@ -613,6 +618,42 @@ def on_order(player=None, *a, **kw):
         S['errs'] += 1
         if S['errs'] < 6:
             log('order apm handler', traceback.format_exc().splitlines()[-1])
+
+
+def on_selection_changed(player=None, *a, **kw):
+    """Count selection changes as command APM.
+
+    Other RTS APM counters include selection and control-group actions. The
+    game fires selectionchanged on the server for client selection updates, so
+    this is still server-observed. Re-selecting the same group inside
+    APM_SELECT_DEDUPE_SEC is raw APM only; selecting a different group counts
+    as effective APM.
+    """
+    try:
+        if not _live() or player is None:
+            return
+        o = _owner(player)
+        if o <= 1:
+            return
+        now = _now() or 0.0
+        sig = _sel_sig(_selection(player))
+        first = o not in S['sel_last']
+        prev = S['sel_last'].get(o)
+        if prev is not None and (now - prev[0]) <= APM_SELECT_EVENT_SEC and prev[1] == sig:
+            return  # duplicate event (client/listen server both reported it)
+        S['sel_last'][o] = (now, sig)
+        if first:
+            log('selection APM active for owner %d' % o)
+        last = S['sel_eff'].get(o)
+        effective = False
+        if last is None or last[1] != sig or (now - last[0]) >= APM_SELECT_DEDUPE_SEC:
+            effective = True
+            S['sel_eff'][o] = (now, sig)
+        _bump(o, 'select', effective)
+    except Exception:
+        S['errs'] += 1
+        if S['errs'] < 6:
+            log('selection apm handler', traceback.format_exc().splitlines()[-1])
 
 
 def on_ability_completed(ability=None, *a, **kw):
@@ -1470,7 +1511,7 @@ def start():
         from core.signals import (startgame, endgame, resourcecollected, resourcespent,
                                   unitspawned, unitkilled, buildingstarted, buildingfinished,
                                   productionstarted, abilitycompleted, post_orderunits,
-                                  playerdefeated, prelevelshutdown)
+                                  playerdefeated, prelevelshutdown, selectionchanged)
     except Exception:
         log('signals import failed', traceback.format_exc())
         return
@@ -1495,6 +1536,10 @@ def start():
     conn(abilitycompleted, on_ability_completed)
     try:
         conn(post_orderunits, on_order)
+    except Exception:
+        pass
+    try:
+        conn(selectionchanged, on_selection_changed)
     except Exception:
         pass
     try:

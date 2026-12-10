@@ -26,9 +26,15 @@ COST_WEIGHTS = {
 }
 
 # APM tuning (shared by the collector and the report text).
-APM_DEDUPE_SEC = 0.75
-APM_MOVE_EPS = 48.0
+APM_DEDUPE_SEC = 1.0
+APM_MOVE_EPS = 64.0
 APM_STAND_EPS = 24.0
+# Selection changes are counted as APM too. The same selection re-selected
+# within this window is raw APM only (control-group/selection spam).
+APM_SELECT_DEDUPE_SEC = 1.0
+# Ignore duplicate selectionchanged events for the same signature this close
+# together (client and listen server can both report the same change).
+APM_SELECT_EVENT_SEC = 0.1
 
 # ---------------------------------------------------------------- classifier
 # Name patterns, checked in this order. Roles are mutually exclusive.

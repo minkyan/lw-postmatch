@@ -115,6 +115,7 @@ All numbers come from server signals (`core.signals`), not from the replay:
 * `resourcecollected` / `resourcespent` (`resource_category`) - earned, spent,
   spend by category
 * `post_orderunits` - move/attack orders, raw and effective APM
+* `selectionchanged` - selection and control-group changes (raw/effective APM)
 * `abilitycompleted` - non-auto-cast ability casts (production/build abilities
   are excluded and counted by their own signals)
 * `buildingstarted` - construction starts (build APM)
@@ -128,14 +129,17 @@ All numbers come from server signals (`core.signals`), not from the replay:
 Both are **server-observed commands per game minute**, not mouse clicks.
 
 * **APM (raw)** counts every command the server sees: move/attack right-click
-  orders, completed ability casts, construction starts and production starts.
+  orders, selection and control-group changes, completed ability casts,
+  construction starts and production starts.
 * **Effective APM (eAPM)** removes redundant or meaningless commands:
   - the same selection ordering the same target/ground point within
-    `model.APM_DEDUPE_SEC` (0.75 s),
-  - a new ground point within `model.APM_MOVE_EPS` (48 units) of the previous
+    `model.APM_DEDUPE_SEC` (1.0 s),
+  - a new ground point within `model.APM_MOVE_EPS` (64 units) of the previous
     one with the same selection,
   - an order to a point within `model.APM_STAND_EPS` (24 units) of a selected
-    unit's current position.
+    unit's current position,
+  - re-selecting the same selection/control group within
+    `model.APM_SELECT_DEDUPE_SEC` (1.0 s).
 * Friendly-target right-clicks are not counted as separate orders; the ability
   that completes is counted instead, so a cast is one action rather than two.
 * Auto-cast abilities and cheat abilities are excluded. Research/upgrade
@@ -147,15 +151,29 @@ and team totals. Normalisation uses game time with a one-minute floor, so a very
 short match cannot inflate the rate. The Graphs overview deliberately does not
 chart APM: at RTS score-screen scale it is a niche stat, and the compact overview
 is reserved for the match timeline, economy and scoreboard. The per-action counts
-(move, attack, ability, build, train) are still collected and remain available in
-the report payload.
+(move, attack, select, ability, build, train) are still collected and remain
+available in the report payload.
 
-**What APM does not see:** camera movement, selection/control-group hotkeys,
-stance toggles, failed commands (no signal) and raw mouse clicks. A true
-click-APM would need a client-side counter sent to the server (and is easy to
-cheat); the replay trace only records right-click move orders, so old replays
-cannot provide APM. Shift-queued production can count once per unit produced
-because the server sees production starts, not the queue click.
+The first selection event for each player writes
+`selection APM active for owner N` to `lw_postmatch.log`. If that line is
+missing during a match, the server is not receiving selection changes (for
+example on a dedicated server) and a client-side counter would be needed.
+
+**Why this is still lower than StarCraft II APM:** this is server-observed
+command APM, not client input APM. It counts orders, selections, control-group
+recalls, completed abilities, construction and production. It does **not** see
+camera movement, camera hotkeys, UI clicks that do not start production, stance
+toggles, failed commands or raw mouse/keyboard spam. SC2-style APM includes all
+of those, so a 40-80 APM here is a normal command rate even when the same player
+would show 150+ in SC2.
+
+**What APM does not see:** camera movement, camera hotkeys, UI clicks that do
+not start a build/production order, stance toggles, failed commands and raw
+mouse/keyboard events. A true click-APM would need a client-side input counter
+sent to the server (and is easy to cheat); the replay trace only records
+right-click move orders, so old replays cannot provide APM. Shift-queued
+production can count once per unit produced because the server sees production
+starts, not the queue click.
 
 If you want true client click APM, the requirements are: a client hook on the
 input path, a trusted counter per player sent at endgame (or periodically),
