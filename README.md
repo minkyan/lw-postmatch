@@ -1,9 +1,9 @@
 # Lambda Wars post-game report
 
-## Lambda Wars mods
+## Other Lambda Wars Repos
 
-- [Lambda Wars post-game report](https://github.com/minkyan/lw-postmatch) - in-game post-game report (this repository)
-- [Lambda Wars replay system](https://github.com/minkyan/lambdawars-replay) - in-game replay system
+- [Lambda Wars post-game report](https://github.com/minkyan/lw-postmatch)
+- [Lambda Wars replay system](https://github.com/minkyan/lambdawars-replay)
 
 An in-game post-game report for **Lambda Wars**.
 
