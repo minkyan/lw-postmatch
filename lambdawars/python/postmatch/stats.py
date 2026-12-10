@@ -87,6 +87,13 @@ def _gr():
         return None
 
 
+def _supported(gr=None):
+    """The report is only collected for annihilation matches."""
+    if gr is None:
+        gr = _gr()
+    return model.is_annihilation(gr) and not model.replay_active()
+
+
 def _int(v, d=0):
     try:
         return int(v)
@@ -407,6 +414,16 @@ def on_start_game(*a, **kw):
         if t is None:
             return
         _reset(t)
+        gr = _gr()
+        if not _supported(gr):
+            S['active'] = False
+            # A replay can be loaded over an annihilation map. Leave the match
+            # pending so tracking can start if the replay is unloaded; other
+            # modes are not supported at all.
+            S['finished'] = not model.is_annihilation(gr)
+            log('not tracking: mode=%s replay=%s'
+                % (model.gamerules_mode_name(gr) or '?', model.replay_active()))
+            return
         _sync_players()
     except Exception:
         log('startgame failed', traceback.format_exc().splitlines()[-1])
@@ -1349,7 +1366,14 @@ def on_prelevel_shutdown(*a, **kw):
 
 def on_end_game(gamerules=None, winners=None, losers=None, *a, **kw):
     try:
+        if not _supported(gamerules):
+            log('endgame ignored: mode=%s replay=%s'
+                % (model.gamerules_mode_name(gamerules or _gr()) or '?', model.replay_active()))
+            return
         if S.get('finished'):
+            return
+        if not S.get('active'):
+            log('endgame ignored: collector was not tracking this match')
             return
         S['finished'] = True
         S['active'] = False
@@ -1412,6 +1436,12 @@ def tick():
             return
         gr = _gr()
         if gr is None:
+            return
+        if not _supported(gr):
+            if S['active']:
+                S['active'] = False
+                log('tracking paused: mode=%s replay=%s'
+                    % (model.gamerules_mode_name(gr) or '?', model.replay_active()))
             return
         if not getattr(gr, '_pm_forfeit_patched', False):
             _install_forfeit_hook()

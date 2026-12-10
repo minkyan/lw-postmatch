@@ -56,6 +56,33 @@ def _gr():
         return None
 
 
+def _supported(gr=None):
+    """Only the annihilation post-game report is supported."""
+    if LW.get('test_mode') and not model.replay_active():
+        return True
+    if gr is None:
+        gr = _gr()
+    return model.is_annihilation(gr) and not model.replay_active()
+
+
+def _clear_show(panel=None):
+    LW['shown'] = False
+    LW['show_at'] = 0.0
+    LW['show_pending'] = False
+    LW['snapshot_pending'] = False
+    LW['dirty'] = False
+    LW['pending'] = False
+    LW['fade'] = False
+    LW['result'] = ''
+    LW['winners'] = []
+    LW['losers'] = []
+    if panel is not None:
+        try:
+            panel.visible = False
+        except Exception:
+            pass
+
+
 def _arg0(a):
     if isinstance(a, (list, tuple)):
         return a[0] if a else ''
@@ -135,6 +162,11 @@ def _on_part(*args, **kwargs):
 def _on_show(*args, **kwargs):
     """Server asked us to open the report (used when a player leaves the match)."""
     try:
+        if not _supported():
+            log('show request ignored: mode=%s replay=%s'
+                % (model.gamerules_mode_name(_gr()) or '?', model.replay_active()))
+            _clear_show(LW['panel'] or _find_panel(_gr()))
+            return
         if LW.get('show_at'):
             log('show request deferred for victory/defeat effect')
             return
@@ -193,6 +225,11 @@ def _patch_panel():
 
         def ShowPanel(self, winners=None, losers=None, iswinner=None, **kw):
             # ShowWinLoseDialog on the client calls this with names and "won"/"lost"/"".
+            if not _supported():
+                log('postgame panel hidden: mode=%s replay=%s'
+                    % (model.gamerules_mode_name(_gr()) or '?', model.replay_active()))
+                _clear_show(self)
+                return
             if LW.get('test_mode'):
                 LW['test_mode'] = False
                 LW['report'] = None
@@ -361,6 +398,10 @@ def _show(panel):
 
 def on_endgame(gamerules=None, winners=None, losers=None, **kwargs):
     try:
+        if not _supported(gamerules):
+            log('endgame ignored: mode=%s replay=%s'
+                % (model.gamerules_mode_name(gamerules or _gr()) or '?', model.replay_active()))
+            return
         if LW['shown']:
             return
         panel = LW['panel'] or _find_panel(gamerules or _gr())
@@ -373,6 +414,7 @@ def on_endgame(gamerules=None, winners=None, losers=None, **kwargs):
 
 
 def on_startgame(*args, **kwargs):
+    _clear_show(LW.get('panel'))
     LW['report'] = None
     LW['tab'] = 'report'
     LW['shown'] = False
@@ -394,6 +436,7 @@ def on_startgame(*args, **kwargs):
 
 
 def on_level_init(*args, **kwargs):
+    _clear_show(LW.get('panel'))
     LW['panel'] = None
     LW['report'] = None
     LW['result'] = ''
@@ -412,7 +455,6 @@ def tick():
         if not LW['patched']:
             if not _patch_panel():
                 return
-        _patch_mode_huds()
         panel = LW['panel']
         if panel is None:
             panel = _find_panel(_gr())
@@ -422,6 +464,13 @@ def tick():
         if panel is None:
             return
         _bind(panel)
+
+        if not _supported():
+            if LW['shown'] or LW.get('show_at') or LW.get('show_pending') or LW.get('snapshot_pending'):
+                log('postgame hidden outside annihilation/replay: mode=%s replay=%s'
+                    % (model.gamerules_mode_name(_gr()) or '?', model.replay_active()))
+            _clear_show(panel)
+            return
 
         if (not LW['shown']) and LW.get('show_at'):
             if time.time() >= LW['show_at']:
@@ -515,54 +564,6 @@ def _cmd_load(args):
         return
     LW['report'] = rep
     _show(LW['panel'] or _find_panel(_gr()))
-
-
-def _patch_mode_huds():
-    """Some modes replace GamerulesInfo.huds; make sure the report panel is in all of them."""
-    if 'patched_infos' not in LW:
-        LW['patched_infos'] = set()
-    try:
-        import gamemgr
-        dbs = getattr(gamemgr, 'dblist', None)
-        infos = {}
-        if dbs is not None:
-            try:
-                infos = dbs['gamerules']
-            except Exception:
-                infos = {}
-            if not infos and hasattr(dbs, 'get'):
-                infos = dbs.get('gamerules', {}) or {}
-    except Exception:
-        return
-    if not infos:
-        return
-    for name, info in list(infos.items()):
-        if name in LW['patched_infos']:
-            continue
-        try:
-            h = list(getattr(info, 'huds', []) or [])
-            if 'core.ui.postgame.CefPostGamePlayers' not in h:
-                h.append('core.ui.postgame.CefPostGamePlayers')
-                info.huds = h
-                log('postgame panel enabled for', name)
-        except Exception:
-            pass
-        LW['patched_infos'].add(name)
-    # belt and braces for packages that replaced the default huds list
-    try:
-        import sys
-        m = sys.modules.get('standoff.gamerules')
-        if m is not None and 'standoff' not in LW['patched_infos']:
-            info = getattr(m, 'StandoffInfo', None)
-            if info is not None:
-                h = list(getattr(info, 'huds', []) or [])
-                if 'core.ui.postgame.CefPostGamePlayers' not in h:
-                    h.append('core.ui.postgame.CefPostGamePlayers')
-                    info.huds = h
-                    log('postgame panel enabled for standoff')
-                LW['patched_infos'].add('standoff')
-    except Exception:
-        pass
 
 
 def _ai_only():
@@ -667,7 +668,6 @@ def start():
     except Exception:
         log('signal import failed', traceback.format_exc())
     _patch_panel()
-    _patch_mode_huds()
     _patch_disconnect()
     try:
         from srcbuiltins import RegisterTickMethod

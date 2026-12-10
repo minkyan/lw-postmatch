@@ -257,6 +257,19 @@ The patched panel now hides itself for `SHOW_DELAY` seconds (4.0 s, set in
 the whole overlay in over 0.55 s. The report itself still updates if it arrives
 during the delay; only the first appearance is delayed and faded.
 
+## Mode support
+
+Only **Annihilation** is supported. Both sides check the active gamerules name
+before collecting or showing anything:
+
+* the server collector does not track or send a report for other modes;
+* the client hides the panel in other modes and in the lobby;
+* the client also checks `lw_replay_state_<pid>.json`, so loading a replay does
+  not leave the previous match report on screen. The replay mod runs on an
+  annihilation map, so the mode check alone is not enough.
+
+The stock end-of-match flow is left alone for unsupported modes.
+
 ## Returning to the lobby
 
 The report holds the ended match in intermission so the game's normal

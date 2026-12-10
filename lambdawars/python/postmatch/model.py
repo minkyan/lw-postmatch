@@ -145,6 +145,49 @@ def mode_name(m):
     return names.get(m, pretty_name(m))
 
 
+def gamerules_mode_name(gr):
+    """Return the active gamerules name, lower-case, or ''."""
+    if gr is None:
+        return ''
+    try:
+        return str(gr.info.name).lower()
+    except Exception:
+        pass
+    try:
+        return str(getattr(gr, 'mode', '') or '').lower()
+    except Exception:
+        return ''
+
+
+def is_annihilation(gr):
+    return gamerules_mode_name(gr) == 'annihilation'
+
+
+def replay_active(max_age=10.0):
+    """True while lw_replay has a trace loaded in this game process.
+
+    The replay mod writes lw_replay_state_<pid>.json every tick. Replays run on
+    the same annihilation map as a real match, so the mode alone is not enough
+    to keep the post-game report out of a replay.
+    """
+    try:
+        import json
+        import os
+        import time
+        path = os.path.join(os.getcwd(), 'lw_replay_state_%d.json' % os.getpid())
+        with open(path) as f:
+            st = json.load(f)
+        if not st.get('loaded'):
+            return False
+        try:
+            age = time.time() - float(st.get('stamp') or 0.0)
+        except Exception:
+            age = 9999.0
+        return age <= max_age
+    except Exception:
+        return False
+
+
 # ---------------------------------------------------------------- numbers
 def fmt_time(sec):
     try:

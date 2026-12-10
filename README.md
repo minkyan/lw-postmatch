@@ -30,6 +30,9 @@ client at the end of the match.
   to the lobby while you are reading.
 - **Forfeit/spectator support** - personal reports on elimination, spectator
   snapshots, and AI-only match handling.
+- **Annihilation only** - the report is disabled in other game modes, in
+  replays, and in the lobby. The server does not collect or send a report for
+  unsupported modes.
 
 ## Installation
 
