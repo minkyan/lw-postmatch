@@ -1,11 +1,17 @@
 # lw-postmatch
 
+**My Lambda Wars mods:** [lw-postmatch](https://github.com/minkyan/lw-postmatch) · [lambdawars-replay](https://github.com/minkyan/lambdawars-replay)
+
 An in-game post-game report for **Lambda Wars**.
 
 The mod replaces the stock winners/losers panel with a full-screen match report
 rendered inside the game's existing CEF overlay. It is server-driven: the match
 collector listens to game signals and sends a compact report to every human
 client at the end of the match.
+
+![Post-game report tab](docs/report.png)
+
+![Post-game graphs tab](docs/graphs.png)
 
 ## Features
 
